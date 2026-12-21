@@ -59,10 +59,10 @@ def quote_label(label):
 
 def split_headers_body(data):
     """Return (headers, newline, body) given raw RFC822 bytes."""
-    for sep, nl in ((b"\r\n\r\n", b"\r\n"), (b"\n\n", b"\n")):
-        i = data.find(sep)
-        if i >= 0:
-            return data[:i], nl, data[i + len(sep):]
+    # A forwarded message may use different line endings from the outer headers.
+    boundary = re.search(rb"(\r?\n)\r?\n", data)
+    if boundary:
+        return data[:boundary.start()], boundary.group(1), data[boundary.end():]
     return data, b"\n", b""
 
 
